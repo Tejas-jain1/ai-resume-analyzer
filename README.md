@@ -197,3 +197,31 @@ cd ai-resume-analyzer/backend
 cd ai-resume-analyzer/frontend
 npm run build
 ```
+
+---
+
+## 9. Deploying Live (Netlify Frontend + Cloud Backend & MySQL)
+
+This repository is structured as a monorepo (`frontend/` + `backend/`).
+
+### A. Frontend on Netlify (Fixes "Page Not Found" 404)
+`netlify.toml` (at the repo root) and `frontend/public/_redirects` are already configured so Netlify:
+- Uses **`frontend`** as the Base directory
+- Runs **`npm run build`**
+- Publishes **`frontend/dist`**
+- Rewrites all React Router paths (`/* -> /index.html`, status `200`) so `/dashboard`, `/analyze`, `/report/:id`, etc. never show Netlify 404.
+
+In Netlify **Site configuration → Environment variables**, set:
+- `VITE_API_BASE_URL` = `https://<your-deployed-backend-domain>/api`
+
+Then trigger **Deploys → Trigger deploy → Clear cache and deploy site**.
+
+### B. Backend + MySQL Deployment (`backend/Dockerfile`)
+Netlify only serves static frontend files; the Java Spring Boot backend and MySQL database must be hosted on a Java/Docker host (e.g., Render, Railway, Koyeb, or a VPS) using `backend/Dockerfile`:
+- **Environment variables on the backend host:**
+  - `DB_URL` (e.g., managed MySQL JDBC URL from Aiven, Railway, PlanetScale/MySQL, or RDS)
+  - `DB_USERNAME`, `DB_PASSWORD`
+  - `GEMINI_API_KEY`
+  - `GEMINI_MODEL=gemini-3.5-flash-lite`
+  - `CORS_ALLOWED_ORIGINS=https://<your-site>.netlify.app`
+

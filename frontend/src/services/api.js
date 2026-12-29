@@ -29,7 +29,13 @@ export function extractErrorMessage(error, fallback = 'Something went wrong. Ple
   }
 
   if (error.message === 'Network Error' || !error.response) {
-    return 'Unable to connect to the Spring Boot backend (port 8080). Verify the backend server is running.';
+    const isRemote =
+      typeof window !== 'undefined' &&
+      !['localhost', '127.0.0.1'].includes(window.location.hostname);
+    if (isRemote && API_BASE_URL.includes('localhost')) {
+      return 'Backend API URL is not configured for production. Set VITE_API_BASE_URL in Netlify Environment Variables to your deployed Spring Boot /api URL and redeploy.';
+    }
+    return `Unable to connect to the Spring Boot backend (${API_BASE_URL}). Verify the backend server is running.`;
   }
 
   return error.message || fallback;
